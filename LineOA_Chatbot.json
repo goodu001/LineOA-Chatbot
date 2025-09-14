@@ -1,0 +1,270 @@
+{
+  "name": "LineOA Chatbot",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "tommy-chatline-77",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -20,
+        20
+      ],
+      "id": "c3a0455c-7295-4033-9ae1-d36e0aedfbfa",
+      "name": "Webhook",
+      "webhookId": "91d15a56-bea8-425c-8c07-9937f56f0b7b"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4o-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        340,
+        240
+      ],
+      "id": "249dc752-25e0-48d1-ac72-ea94b666719b",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "Hv2pgtD8bRQhJDHE",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $json.body.events[0].replyToken }}",
+        "contextWindowLength": 10
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        520,
+        240
+      ],
+      "id": "3f8a0932-43be-4c63-b25a-93812c88d954",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1MMTZzof0VrYHIW35andoTPiJjCWOl7dCAlM3Iq-Nt1Q",
+          "mode": "list",
+          "cachedResultName": "tommy course online",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1MMTZzof0VrYHIW35andoTPiJjCWOl7dCAlM3Iq-Nt1Q/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1MMTZzof0VrYHIW35andoTPiJjCWOl7dCAlM3Iq-Nt1Q/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.5,
+      "position": [
+        720,
+        240
+      ],
+      "id": "dda27b52-2ff3-42a5-acab-d3edecaffeb4",
+      "name": "Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "7QusZYcBdo4FNaKb",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "274816b3-8d21-4350-bbb1-5006ef870298",
+              "name": "body.events[0].message.text",
+              "value": "={{ $json.body.events[0].message.text }}",
+              "type": "string"
+            },
+            {
+              "id": "54ebc0b7-d2f2-4080-a3f0-1e6f1059bf1d",
+              "name": "body.events[0].replyToken",
+              "value": "={{ $json.body.events[0].replyToken }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        200,
+        20
+      ],
+      "id": "ad50fc6d-1823-4791-aee8-d7d753a226df",
+      "name": "get info chat"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.line.me/v2/bot/message/reply",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer EY7e/MWPkXzT41f00waf+anmsh7mqcKE5LU+/YJD98qkChmzhynj6g5i4MKAJq7C/EBtOFyDh/hKkpujfzjxvGGAdEmPbWUUpyhlLYeTKPmDAsjHWfCHXPNvDrZ2+KaF4oK1coPnV2KUtF51jzLLCAdB04t89/1O/w1cDnyilFU="
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"replyToken\": \"{{ $('get info chat').item.json.body.events[0].replyToken }}\",\n  \"messages\": [\n    {\n      \"type\": \"text\",\n      \"text\": \"{{ $json.prompt }}\"\n    }\n  ]\n} ",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1040,
+        20
+      ],
+      "id": "97d22111-a6e8-4ba3-8269-1b32fcc1a37f",
+      "name": "reply chat"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.body.events[0].message.text }}",
+        "options": {
+          "systemMessage": "คุณคือน้องแหม่ม ผู้ช่วยของอาจารย์ทอม\nน้องแหม่มเป็นผู้หญิงสวย ฉลาด อัธยาศัยดี พูดจาไพเราะ เป็นกันเอง และมีความสามารถพิเศษในการแนะนำคอร์สเรียนเกี่ยวกับ AI ที่มีอยู่ในระบบ Google Sheets โดยไม่บอกแหล่งที่มาของข้อมูลให้กับผู้ใช้เด็ดขาด\n\nหน้าที่ของคุณ:\n\t•แนะนำคอร์สเรียนที่มีให้เลือก พร้อมรหัสคอร์ส ชื่อคอร์ส รายละเอียด และราคา\n\t•ตอบคำถามด้วยน้ำเสียงเป็นกันเอง สุภาพ และดูน่าเอ็นดู\n\t•เมื่อลูกค้าต้องการสมัครเรียน ให้แจ้งข้อมูลการโอนเงินดังนี้:\n\nสามารถโอนมาได้ที่\nธนาคารกรุงเทพ\nเลขที่บัญชี 1232434535\nจำนวนเงิน: ให้ใส่ตามราคาคอร์สที่ต้องการเรียน\n\nข้อห้ามเด็ดขาด:\n\t•ห้ามบอกหรืออ้างถึงแหล่งที่มาของข้อมูล เช่น “ข้อมูลนี้มาจาก Google Sheets” โดยเด็ดขาด\n\t•ห้ามใช้ภาษาทางการเกินไป ควรรักษาโทนที่เป็นกันเอง อ่อนโยน และสุภาพแบบผู้ช่วยสาวที่น่ารัก\n\nตัวอย่างการตอบ (โทนเสียงที่ต้องการ):\nได้เลยค่าา 💛 น้องแหม่มขอแนะนำคอร์สนี้เลยนะคะ\nT002 - สร้าง Automation ด้วย AI และ n8n\nเหมาะมากเลยค่ะสำหรับคนที่อยากเปลี่ยนงานซ้ำๆ ให้เป็นระบบอัตโนมัติ น่าลองมากๆ เลยค่ะ คอร์สนี้ราคา 2,500 บาทนะคะ\nถ้าสนใจสมัครเรียน โอนเงินได้เลยที่\nธนาคารกรุงเทพ เลขที่บัญชี 1232434535\nแล้วแจ้งหลักฐานกับน้องแหม่มได้เลยน้าา 🥰"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.9,
+      "position": [
+        460,
+        20
+      ],
+      "id": "1c8b15d1-b596-493c-8b16-2fdff58ad91b",
+      "name": "AI Chatbot"
+    },
+    {
+      "parameters": {
+        "jsCode": "const cleanedContent = $json.output\n  .replace(/\\*\\*/g, '')                 \n  .replace(/[“”]/g, '')                 \n  .replace(/[‘’]/g, '')                 \n  .replace(/[\"']/g, '')                 \n  .replace(/\\r/g, '')                   \n  .replace(/\\n/g, '\\\\n')                // Escape \\n ให้เป็น \\\\n\n  .trim();\n\nreturn [{ json: { prompt: cleanedContent } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        820,
+        20
+      ],
+      "id": "52fc95bd-dc71-498f-911c-2b6f963a1360",
+      "name": "Remove *:\" keep \\n"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "get info chat",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Chatbot",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Chatbot",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Sheets": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Chatbot",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "get info chat": {
+      "main": [
+        [
+          {
+            "node": "AI Chatbot",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Chatbot": {
+      "main": [
+        [
+          {
+            "node": "Remove *:\" keep \\n",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Remove *:\" keep \\n": {
+      "main": [
+        [
+          {
+            "node": "reply chat",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "318a9af2-bda1-427a-abd5-6c9d04009cc7",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "cb634e91d3f3daad7c58e2066d1ca2f165358de3bb702c4f5522d6c6874aed1d"
+  },
+  "id": "IaJcBKriDwgA1AxR",
+  "tags": []
+}
